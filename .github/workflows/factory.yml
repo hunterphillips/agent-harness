@@ -236,8 +236,12 @@ jobs:
             --json name,conclusion,headBranch,headSha,url,event,jobs \
             --jq '{name,conclusion,headBranch,headSha,url,event,failedJobs:[.jobs[]|select(.conclusion=="failure")|{name,url,id:.databaseId,steps:[.steps[]|select(.conclusion=="failure")|.name]}]}' \
             > "$RUNNER_TEMP/run.json" || echo '{}' > "$RUNNER_TEMP/run.json"
-          # Each failed job gets its own tail of the 40 KB budget (8 KB minimum), so one
-          # noisy job cannot push another's failure out of the window.
+          # Each failed job gets its own share of the 40 KB budget (8 KB minimum), so one
+          # noisy job cannot push another's failure out of the window. A job's section is
+          # the tail of its log, preceded when the log has failure markers above the tail
+          # (a test runner prints a crashed file's error where it ran, and only names the
+          # file in its closing summary) by the lines around the first few of them, up to
+          # half the share.
           : > "$RUNNER_TEMP/failed-logs.txt"
           job_ids=$(jq -r '.failedJobs[]?.id' "$RUNNER_TEMP/run.json")
           job_count=$(echo "$job_ids" | grep -c .)
@@ -250,7 +254,17 @@ jobs:
             last=$(grep -n '##\[error\]Process completed with exit code' "$RUNNER_TEMP/job-log.txt" | tail -1 | cut -d: -f1)
             [ -n "$last" ] && { head -n "$last" "$RUNNER_TEMP/job-log.txt" > "$RUNNER_TEMP/job-log.cut"; mv "$RUNNER_TEMP/job-log.cut" "$RUNNER_TEMP/job-log.txt"; }
             [ -s "$RUNNER_TEMP/job-log.txt" ] || echo "(no log available for this job)" > "$RUNNER_TEMP/job-log.txt"
-            { echo "=== $name ==="; tail -c "$budget" "$RUNNER_TEMP/job-log.txt"; echo; } >> "$RUNNER_TEMP/failed-logs.txt"
+            ctx=$(bash .harness/scripts/factory/failure-context.sh "$RUNNER_TEMP/job-log.txt" "$budget" 2>/dev/null) || ctx=""
+            tail_budget=$budget
+            if [ -n "$ctx" ]; then
+              tail_budget=$((budget - ${#ctx} - 1))
+              [ "$tail_budget" -ge $((budget / 2)) ] || { ctx=""; tail_budget=$budget; }
+            fi
+            {
+              echo "=== $name ==="
+              [ -z "$ctx" ] || { echo "--- failure context (earlier in the log) ---"; echo "$ctx"; echo "--- end of the log ---"; }
+              tail -c "$tail_budget" "$RUNNER_TEMP/job-log.txt"; echo
+            } >> "$RUNNER_TEMP/failed-logs.txt"
           done
           [ -s "$RUNNER_TEMP/failed-logs.txt" ] || echo "(no failed-job logs available)" > "$RUNNER_TEMP/failed-logs.txt"
           echo "run.json: $(wc -c < "$RUNNER_TEMP/run.json") bytes; logs: $(wc -l < "$RUNNER_TEMP/failed-logs.txt") lines"

@@ -79,8 +79,18 @@ def normalize_url(value):
     return value
 
 
+def js_runtime_options(command):
+    # YouTube extraction needs a JavaScript runtime; yt-dlp only looks for deno
+    # unless told otherwise, and older builds do not know the flag.
+    if shutil.which("deno") or not shutil.which("node"):
+        return []
+    if "--js-runtimes" not in run(command + ["--help"]).stdout:
+        return []
+    return ["--js-runtimes", "node"]
+
+
 def common_options(args):
-    options = ["--no-playlist", "--no-warnings"]
+    options = ["--no-playlist", "--no-warnings"] + args.js_runtime
     if args.cookies_from_browser:
         options.extend(["--cookies-from-browser", args.cookies_from_browser])
     return options
@@ -177,6 +187,16 @@ def choose_caption(metadata, expression):
         return "manual", manual_matches[0]
     automatic_matches = language_matches(automatic, expression)
     if automatic_matches:
+        # Most automatic tracks are machine translations of the spoken one
+        # (`tlang=` in the URL): worse text, and YouTube answers them with 429.
+        # A language can list several sources; yt-dlp downloads the first.
+        tracks = metadata.get("automatic_captions") or {}
+
+        def translated(language):
+            formats = [f for f in tracks.get(language) or [] if f.get("ext") == "json3"]
+            return bool(formats) and "tlang=" in (formats[0].get("url") or "")
+
+        automatic_matches.sort(key=translated)
         return "automatic", automatic_matches[0]
 
     existing = sorted({lang for lang in manual + automatic if lang != "live_chat"})
@@ -197,7 +217,7 @@ def fetch_caption_file(command, url, args, source, language, directory):
             "--skip-download",
             write_option,
             "--sub-langs",
-            args.lang,
+            language,
             "--sub-format",
             "json3",
             "--output",
@@ -210,7 +230,17 @@ def fetch_caption_file(command, url, args, source, language, directory):
     if exact:
         return exact[0]
     if result.returncode != 0:
-        fail(concise_process_error(result))
+        message = concise_process_error(result)
+        if "429" in message or "po token" in message.lower():
+            print(
+                f"error: YouTube refused the {language} caption download "
+                f"({message}). Cookies and other clients do not help; "
+                "read the transcript panel in a browser instead "
+                "(SKILL.md, 'When captions are refused').",
+                file=sys.stderr,
+            )
+            raise SystemExit(3)
+        fail(message)
     if files:
         return files[0]
     fail(f"yt-dlp did not provide {language} captions in json3 format")
@@ -284,6 +314,7 @@ def main():
     args = parse_args()
     url = normalize_url(args.url_or_video_id)
     command = yt_dlp_command()
+    args.js_runtime = js_runtime_options(command)
     metadata = fetch_metadata(command, url, args)
     print_metadata(metadata, url)
     print()

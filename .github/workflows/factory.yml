@@ -301,6 +301,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERDICT: ${{ steps.monitor.outputs.structured_output }}
+          # A run a person started has that person, or their session, already
+          # on the failure; a second fix races theirs (suyo, 2026-12-04, twice,
+          # under a minute apart). Nobody is on a scheduled run, a run a bot
+          # started (a factory merge), or one whose title carries [unattended],
+          # which is how a repo marks a timer that dispatches as its owner.
+          UNATTENDED: >-
+            ${{ github.event.workflow_run.event == 'schedule' ||
+                github.event.workflow_run.triggering_actor.type == 'Bot' ||
+                contains(github.event.workflow_run.display_title, '[unattended]') }}
         run: |
           source .harness/scripts/factory/lib.sh
           n=$(jq -r '.issue // 0' <<< "${VERDICT:-}" 2> /dev/null || echo 0)
@@ -310,6 +319,10 @@ jobs:
             echo "no fix run to start"; exit 0
           fi
           has_label "$n" monitor || { echo "#$n is not a monitor issue; nothing to start"; exit 0; }
+          if [ "$UNATTENDED" != true ]; then
+            gh issue comment "$n" --repo "$REPO" --body "The gate passed. No fix run was started, because a person started the failed run and is taken to be on it. Add the \`ready-for-agent\` label to have the factory fix it."
+            echo "attended run; issue #$n left for its author"; exit 0
+          fi
           set_status "$n" ready-for-agent
           .harness/scripts/factory/dispatch.sh "$n" || {
             set_status "$n" ready-for-human

@@ -88,7 +88,8 @@ def run_chain(problem, arm, root, journal, done, model):
         except Exception:
             envelope = {}
         turns, cost = envelope.get("num_turns") or 0, envelope.get("total_cost_usd") or 0
-        if envelope.get("is_error") and turns <= 2 or not envelope and not any(work.glob("*.py")):
+        if (envelope.get("is_error") and (turns <= 2 or "limit" in str(envelope.get("result")).lower())
+                or not envelope and not any(work.glob("*.py"))):
             print(f"STOP {problem.name} {arm} checkpoint {number}: session failed before working: "
                   f"{str(envelope.get('result'))[:200]}", flush=True)
             return

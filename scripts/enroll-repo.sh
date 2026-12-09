@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Enroll a repository in the factory: create the label vocabulary, set the
-# CLAUDE_CODE_OAUTH_TOKEN secret, and write the caller workflow that delegates
-# to the reusable jobs in hunterphillips/agent-harness.
+# CLAUDE_CODE_OAUTH_TOKEN secret, require pull requests into the default branch
+# (scripts/factory/protect-main.sh), and write the caller workflow that
+# delegates to the reusable jobs in hunterphillips/agent-harness.
 #
 # Usage: scripts/enroll-repo.sh <path-to-local-clone> [--no-push] [--no-implement] [--runner] [--gate-minutes N]
 #
@@ -107,7 +108,12 @@ else
   echo "  secret set"
 fi
 
-# 3. Caller workflow. The workflow_run trigger must name workflows explicitly, so
+# 3. Default branch: changes go through a pull request, except from admins
+# (the owner), so the factory's agents cannot push to it. Skipped, with a note,
+# where the plan offers no rulesets (a private repo on a free plan).
+bash "$(dirname "$0")/factory/protect-main.sh" "$slug"
+
+# 4. Caller workflow. The workflow_run trigger must name workflows explicitly, so
 #    collect every workflow name in this repo except the caller itself. Re-run this
 #    script after adding a workflow so the monitor sees it.
 names=()

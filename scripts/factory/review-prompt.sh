@@ -28,7 +28,11 @@ fi
 
 # Everything between the template's ``` fences after "prompt: |", with the
 # placeholders filled. awk strips the YAML indentation of the Agent-tool example.
-awk '/^    prompt: \|/{p=1; next} /^```/{if(p) exit} p{sub(/^    /, ""); print}' "$template" \
+# A template whose layout no longer matches stops the step: the gate never
+# reviews without the rubric, the requirements and the commit range.
+body=$(awk '/^ *prompt: \|/{p=1; next} /^```/{if(p) exit} p{sub(/^    /, ""); print}' "$template")
+case "$body" in *'{HEAD_SHA}'*) ;; *) log "review prompt: no prompt block found in $template"; exit 1 ;; esac
+printf '%s\n' "$body" \
   | DESC="$description" REQ="$requirements" B="$base" H="$head" perl -pe '
       s/\{DESCRIPTION\}/$ENV{DESC}/g; s/\{PLAN_OR_REQUIREMENTS\}/$ENV{REQ}/g;
       s/\{BASE_SHA\}/$ENV{B}/g; s/\{HEAD_SHA\}/$ENV{H}/g' \

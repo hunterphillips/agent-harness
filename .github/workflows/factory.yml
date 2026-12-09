@@ -367,6 +367,7 @@ jobs:
         --model ${{ inputs.model }} --max-turns 120 --max-budget-usd 8
         --permission-mode dontAsk
         --allowedTools Bash,Read,Glob,Grep,Skill,Agent,Edit,Write
+        --disallowedTools 'Bash(gh pr merge:*)'
       AGENT_PROMPT: |
         Implement issue #${{ inputs.issue_number }} in ${{ github.repository }}.
 

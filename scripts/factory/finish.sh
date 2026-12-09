@@ -13,6 +13,7 @@ attempts=$(state_get ATTEMPTS); attempts=${attempts:-0}
 allowed=$(state_get MERGE_ALLOWED)
 base=$(state_get BASE_BRANCH); base=${base:-$(default_branch)}
 max=${MAX_ATTEMPTS:-4}
+stop_stray_agents
 
 if [ "$(issue_state "$N")" != OPEN ]; then
   log "issue #$N is closed; nothing to finish"; exit 0

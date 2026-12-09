@@ -14,6 +14,29 @@ mkdir -p "$FACTORY_DIR/transcripts"
 
 log() { printf '%s\n' "$*" >&2; }
 
+# A timed-out agent step's Claude process can outlive the runner's kill and
+# keep committing into the shared workspace (personal-assistant #102, where
+# finish.sh then pushed its unreviewed commits). Stop any left over before a
+# step reads the branch. Runner jobs only: on a workstation this would stop
+# every Claude session the user has open. Matches the Claude CLI by its
+# executable name or package path, never by user, since the runner runs as
+# the same user.
+stray_agent_pids() { # stray_agent_pids < `ps -eo pid=,args=` output
+  awk '$2 ~ /(^|\/)claude$/ || index($0, "@anthropic-ai/claude-code") { print $1 }'
+}
+stop_stray_agents() {
+  [ "${GITHUB_ACTIONS:-}" = true ] || return 0
+  local pids
+  pids=$(ps -eo pid=,args= | stray_agent_pids)
+  [ -n "$pids" ] || return 0
+  log "stopping leftover agent processes: $(echo "$pids" | tr '\n' ' ')"
+  # shellcheck disable=SC2086  # one pid per word
+  kill $pids 2> /dev/null || true
+  sleep 5
+  # shellcheck disable=SC2086
+  kill -9 $pids 2> /dev/null || true
+}
+
 state_get() { if [ -f "$STATE_FILE" ]; then sed -n "s/^$1=//p" "$STATE_FILE" | tail -1; fi; }
 state_set() {
   touch "$STATE_FILE"

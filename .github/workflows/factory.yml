@@ -182,8 +182,9 @@ jobs:
 
   monitor:
     # The caller's event payload is visible here. A failed run from a pull
-    # request, or from a push to any branch but the default, is its author's:
-    # the red check is already on their PR or branch, and this job would
+    # request, or from any run on a branch but the default (a push, or a
+    # manual run started there), is its author's: the red check is already on
+    # their PR or branch, and this job would
     # diagnose it against a checkout of main, where the change is not. Kept
     # here rather than in the caller template so no repo needs re-enrolling.
     # The monitor diagnoses and files the issue; when its gate passes, the
@@ -191,8 +192,7 @@ jobs:
     if: >-
       inputs.job == 'monitor' &&
       github.event.workflow_run.event != 'pull_request' &&
-      (github.event.workflow_run.event != 'push' ||
-       github.event.workflow_run.head_branch == github.event.repository.default_branch)
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
     runs-on: ${{ fromJSON(inputs.runs_on) }}
     timeout-minutes: 45
     concurrency:

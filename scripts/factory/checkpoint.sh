@@ -13,6 +13,7 @@ source "$(dirname "$0")/lib.sh"
 
 k=$1
 exec_file=${2:-}
+stop_stray_agents
 max=${MAX_ATTEMPTS:-4}
 
 if [ -n "$exec_file" ] && [ -f "$exec_file" ]; then

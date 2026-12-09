@@ -7,13 +7,13 @@ description: Software and development work of any kind — designing, planning, 
 
 Router for all software-delivery work. Pick the workflow, load it, follow it.
 
-## Protocol (mandatory)
+## Protocol
 
 1. **Match**: state in one line which routing row below fits the current request.
-2. **Load**: Read that workflow file NOW — before any other action, including clarifying questions.
+2. **Load**: Read that workflow file before any other action, including clarifying questions.
 3. **Follow**: the loaded workflow is the shape of the work. Its gates, file locations, formats, and contracts with other systems (labels, marker files, report formats) are requirements. Its ordering and method are a strong default: depart from them when the task plainly calls for it, and say in one line what you changed and why. Consult its support files as it directs.
 
-Loading the workflow is not optional when a row applies: the point of the router is that the delivery process runs even when the task looks easy enough to do from general knowledge. If the state changes mid-task (a bug surfaces during implementation, a plan turns out wrong), return here and re-route. When multiple rows apply, process comes first: design → plan → implement → review. If genuinely no row applies, say so in one line and proceed normally.
+Loading the workflow is not optional when a row applies: the point of the router is that the delivery process runs even when the task looks easy enough to do from general knowledge. A small, fully specified change has its own row for that reason. If the state changes mid-task (a bug surfaces during implementation, a plan turns out wrong), return here and re-route. When multiple rows apply, process comes first: design → plan → implement → review. If genuinely no row applies, say so in one line and proceed normally.
 
 ## Confirmation rule
 
@@ -26,6 +26,7 @@ Match process weight to stakes: the delivery workflows exist for software that p
 | Conversation state                                                                                                      | Workflow                                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Scratch code** — one-off scripts, data collection, throwaway UIs; only the author depends on it and its life is short | No workflow file. Write it directly: the bar is _works and is readable_, verified by running it. No tickets, tests, reviews, or formal docs unless asked or warranted. If it graduates into something maintained or user-facing, re-route below. |
+| **Small, fully specified change** to maintained code — the request names the change and leaves no design choice (a rename, a fix whose cause is known, a config value). Never an issue worked unattended: that takes the implement-issue row | No workflow file. Make the change, run the tests that cover it ([tdd/tdd.md](tdd/tdd.md), How Much to Run), and report in one line. If a design choice or an unexplained failure turns up, re-route below. |
 | Fuzzy idea, no design yet — "I'm thinking about…", requirements unclear                                                 | [brainstorming/brainstorming.md](brainstorming/brainstorming.md)                                                                                                                                                                                 |
 | Formed plan/design/decision the user wants challenged — "poke holes", "grill me", "does this make sense"                | [grill-me/grill-me.md](grill-me/grill-me.md)                                                                                                                                                                                                     |
 | Design question a throwaway prototype could answer — "mock it up", "let me play with it"                                | [prototype/prototype.md](prototype/prototype.md)                                                                                                                                                                                                 |

@@ -25,13 +25,9 @@ Agent tool:
 
     ## Before You Begin
 
-    If you have questions about:
-    - The requirements or acceptance criteria
-    - The approach or implementation strategy
-    - Dependencies or assumptions
-    - Anything unclear in the task description
-
-    **Ask them now.** Raise any concerns before starting work.
+    If the requirements, approach, or dependencies can be read in ways that lead
+    to materially different work, report NEEDS_CONTEXT now with the question.
+    Otherwise start, and name the calls you made in your report.
 
     ## Your Job
 

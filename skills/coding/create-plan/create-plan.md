@@ -73,6 +73,7 @@ Write the plan to `thoughts/shared/plans/` using the filename convention and ful
 
 1. Present the plan location and ask for review: phase scoping, success-criteria specificity, technical details, missing edge cases.
 2. Iterate until the user is satisfied — add/remove phases, adjust approach, clarify criteria.
+3. When another model or reviewer critiques the plan, weigh each point on its merits: adopt what improves it, decline what adds complexity it doesn't need, and say which you declined and why.
 
 ## Guidelines
 

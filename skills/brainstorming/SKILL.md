@@ -39,3 +39,4 @@ Help turn a fuzzy idea into a fully formed plan, design, or decision through nat
 - **Explore alternatives before settling** — the real options, not a padded list
 - **Incremental validation** — never dump a finished plan in one block
 - **Be flexible** — revisit earlier answers when later ones contradict them
+- **Weigh outside assessments** — another model's review or someone's critique is input to weigh, not a list to adopt; it can justify large changes, but only on their merits

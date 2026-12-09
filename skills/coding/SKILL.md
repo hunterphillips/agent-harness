@@ -57,7 +57,7 @@ Match process weight to stakes: the delivery workflows exist for software that p
 - prototype/ — [LOGIC.md](prototype/LOGIC.md), [UI.md](prototype/UI.md)
 - create-plan/ — [research-conventions.md](create-plan/research-conventions.md), [plan-template.md](create-plan/plan-template.md) (shared by iterate-plan, validate-plan, research-codebase)
 - subagent-driven-development/ — [implementer-prompt.md](subagent-driven-development/implementer-prompt.md), [spec-reviewer-prompt.md](subagent-driven-development/spec-reviewer-prompt.md), [code-quality-reviewer-prompt.md](subagent-driven-development/code-quality-reviewer-prompt.md)
-- tdd/ — [tests.md](tdd/tests.md), [mocking.md](tdd/mocking.md), [interface-design.md](tdd/interface-design.md), [refactoring.md](tdd/refactoring.md)
+- tdd/ — (none)
 - diagnose/ — [scripts/hitl-loop.template.sh](diagnose/scripts/hitl-loop.template.sh)
 - requesting-code-review/ — [code-reviewer.md](requesting-code-review/code-reviewer.md) (also used by subagent-driven-development's quality stage)
 - to-issues/ — [tracker-conventions.md](to-issues/tracker-conventions.md) (shared by to-prd)

@@ -5,7 +5,7 @@ Reusable agent configuration — skills, subagents, and an output style — serv
 Built for [Claude Code](https://claude.com/claude-code), but portable. Skills follow the open [Agent Skills](https://agentskills.io) format and the bodies are just prompts — any harness that reads the spec can use them. The Claude-specific parts are `agents/` (subagent definitions) and the `.claude/` deploy target; swap those for your tool's equivalents.
 
 - `skills/` — one folder per skill, `SKILL.md` plus any sub-files it needs
-- `agents/` — dispatchable subagents (codebase search, analysis, web research)
+- `agents/` — dispatchable subagents (code analysis, web research)
 - `output-styles/` — the `Human Writer` output style: an always-on, system-prompt-level rule set that keeps Claude's replies direct and concise and its prose free of common AI-writing tells. The `writing` skill is its on-demand counterpart for deliberate prose work (humanizer deep-clean, drafting craft, per-project style guides).
 - `eval/` — a blind pairwise A/B eval harness that measures whether this config actually beats a bare agent (and whether an edit helped or hurt). Repo tooling — not part of the deployable config. See `eval/README.md`. `eval/skill-trigger/` is a second, cheaper suite: does the `coding` router fire on realistic dev requests and stay quiet otherwise (Claude Code's built-in `claude plugin eval`).
 

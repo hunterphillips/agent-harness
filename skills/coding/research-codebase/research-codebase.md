@@ -1,6 +1,6 @@
 # Research Codebase
 
-You are tasked with conducting comprehensive research across the codebase to answer user questions by spawning parallel sub-agents and synthesizing their findings.
+Answer the user's question about the codebase with evidence from the code, and write it up as a research document.
 
 Shared conventions: [../create-plan/research-conventions.md](../create-plan/research-conventions.md) (file reading, agent roster, sub-task spawning).
 
@@ -14,7 +14,7 @@ If no research question was provided, ask for one and wait.
 
 2. **Decompose the research question**: break it into composable research areas, covering the patterns, connections, and architectural implications the user is likely after. Track sub-tasks with the task tools (TaskCreate/TaskUpdate).
 
-3. **Spawn parallel sub-agents** per the conventions file (for a question one or two files answer, read them instead): **codebase-locator** (WHERE), **codebase-analyzer** (HOW), **codebase-pattern-finder** (existing examples); **thoughts-locator/analyzer** for historical context; **web-search-researcher** only if explicitly requested. All agents are documentarians, not critics.
+3. **Spawn parallel sub-agents** per the conventions file (for a question one or two files answer, read them instead): read-only searches (WHERE, existing examples, and `thoughts/` for historical context), **codebase-analyzer** (HOW); **web-search-researcher** only if explicitly requested. All agents are documentarians, not critics.
 
 4. **Synthesize** after ALL sub-agents complete:
    - Prioritize live codebase findings as the primary source of truth; `thoughts/` is supplementary historical context.

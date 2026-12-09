@@ -20,7 +20,7 @@ Read documentation first (`README.md`, `CONTRIBUTING.md`, `docs/`, architecture 
 
 ## How much to explore
 
-Scale to the repo. A small project is a few `ls` and file reads done in the main session. For a large one, use the `codebase-locator`, `codebase-analyzer`, and `codebase-pattern-finder` agents in parallel to map structure and conventions, then verify what they report by reading the key files yourself. Don't spawn agents for a repo you can read directly.
+Scale to the repo. A small project is a few `ls` and file reads done in the main session. For a large one, hand the mapping of structure and conventions to read-only subagents in parallel where the harness has them (in Claude Code, `Explore` for searches and `codebase-analyzer` for how code works), then verify what they report by reading the key files yourself. Don't spawn agents for a repo you can read directly.
 
 If a focus area was given (`backend`, `frontend`, `tests`, or a directory), go deeper there and lighter elsewhere.
 

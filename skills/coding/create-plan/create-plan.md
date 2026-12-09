@@ -12,7 +12,7 @@ Shared conventions: [research-conventions.md](./research-conventions.md) (file r
 ## Step 1: Context Gathering & Initial Analysis
 
 1. Read all mentioned files fully — yourself, in the main context, before any sub-tasks.
-2. Research the area: in a large repo, spawn **codebase-locator** (find related files), **codebase-analyzer** (understand current implementation), and **thoughts-locator** (existing thoughts docs) in parallel, per the conventions file; in a small one, or when the ticket names the files, read them yourself.
+2. Research the area: in a large repo, spawn read-only searches for related files and existing `thoughts/` docs and **codebase-analyzer** (understand current implementation) in parallel, per the conventions file; in a small one, or when the ticket names the files, read them yourself.
 3. Read all files the research identified as relevant.
 4. Cross-reference ticket requirements with actual code; note discrepancies, assumptions to verify, and true scope.
 5. Present informed understanding:
@@ -32,8 +32,8 @@ Shared conventions: [research-conventions.md](./research-conventions.md) (file r
 
 ## Step 2: Research & Discovery
 
-1. **If the user corrects a misunderstanding, don't just accept it** — spawn research to verify the correct information yourself before proceeding.
-2. Spawn focused parallel sub-tasks for any remaining unknowns (deeper locator/analyzer/pattern-finder passes; thoughts-locator/analyzer for history) per the conventions file.
+1. **If the user corrects a misunderstanding, check the correction against the code** before proceeding; spawn research only when the check spans more than a few files.
+2. Spawn focused parallel sub-tasks for any remaining unknowns (deeper search or analyzer passes, including `thoughts/` for history) per the conventions file.
 3. Present findings and design options:
 
    ```

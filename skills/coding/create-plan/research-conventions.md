@@ -11,11 +11,8 @@ Shared conventions for the plan/research skill family (`create-plan`, `iterate-p
 
 | Agent | Use for |
 | --- | --- |
-| **codebase-locator** | finding WHERE files and components live |
+| a read-only search agent (`Explore` in Claude Code) | finding WHERE files, components, existing patterns, and related `thoughts/` documents live |
 | **codebase-analyzer** | understanding HOW specific code works |
-| **codebase-pattern-finder** | finding similar existing patterns to model after |
-| **thoughts-locator** | finding related research, plans, or decisions in `thoughts/` |
-| **thoughts-analyzer** | extracting insights from specific thoughts documents |
 | **web-search-researcher** | external docs — only if the user explicitly asks; have it return links and include them in the final output |
 
 Agents are **documentarians, not critics** — they describe what exists without critiquing it or suggesting improvements.

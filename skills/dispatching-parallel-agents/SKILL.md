@@ -49,7 +49,7 @@ digraph when_to_use {
 
 Parallelism = multiple `Agent` calls **in a single message**. Calls in the same message run concurrently; calls in separate messages run sequentially.
 
-- **`subagent_type`** — pick the right agent: `general-purpose` for fix/implement tasks; `Explore`, `codebase-locator`, or `codebase-analyzer` for read-only investigation.
+- **`subagent_type`** — pick the right agent: `general-purpose` for fix/implement tasks; `Explore` or `codebase-analyzer` for read-only investigation.
 - **`model`** — with N agents, the per-agent tier is an N× cost decision; choose it deliberately rather than inheriting the session model by default. Default to `opus`; use `sonnet` for mechanical work (reformatting, bulk transforms, sweeping greps). Extraction/note-taking/digestion is **not** mechanical — its quality caps everything built on it downstream.
 - **`isolation: "worktree"`** — give each *editing* agent its own git worktree so concurrent writes can't clobber each other. Use whenever agents touch overlapping paths.
 - **`run_in_background: true`** — for a long agent while you continue other work; it notifies you when it finishes, so don't poll it.

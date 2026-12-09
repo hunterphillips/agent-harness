@@ -53,11 +53,6 @@ $ARGUMENTS
 
 If the argument only identified the lane (no task in it), ask what to focus on, informed by the lane's Next section and inbox.
 
-## Tools Available
-
-- `@.claude/agents/codebase-analyzer.md` — understand how code works
-- `@.claude/agents/codebase-locator.md` — find relevant files and components
-
 ## Guidelines
 
 - Don't re-explain project basics already covered in CLAUDE.md

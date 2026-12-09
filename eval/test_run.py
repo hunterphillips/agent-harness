@@ -39,6 +39,15 @@ class TraceTests(unittest.TestCase):
         self.assertEqual(trace["subagents"], 2)
 
 
+class SessionTests(unittest.TestCase):
+    def test_void_sessions_are_not_results(self):
+        # Run 20261119-093029: arms the usage limit stopped at turn 1, at $0, were judged.
+        self.assertTrue(run.ended_before_working({"is_error": True, "subtype": "success", "num_turns": 1}))
+        self.assertTrue(run.ended_before_working({"is_error": True, "num_turns": 30, "result": "Usage limit reached"}))
+        self.assertFalse(run.ended_before_working({"is_error": True, "subtype": "error_max_turns", "num_turns": 1}))
+        self.assertFalse(run.ended_before_working({"is_error": False, "num_turns": 1}))
+
+
 class VerdictTests(unittest.TestCase):
     def test_tie_and_no_verdict_stay_distinct(self):
         task = run.discover_tasks("coding")[0]

@@ -58,7 +58,7 @@ WITHHELD_TOOLS = (
     "ExitWorktree",
 )
 TOOL_FLAGS = ("--tools", "default", "--disallowedTools", ",".join(WITHHELD_TOOLS))
-ARM_MODEL = "claude-opus-5"
+ARM_MODEL = "claude-opus-5-5"
 JUDGE_MODEL = "gpt-5.6-sol"
 JUDGE_REASONING_EFFORT = "high"
 # Both arms share one ceiling per battery.
@@ -304,6 +304,14 @@ def make_agent_prompt(task: Task, arm: str) -> str:
     )
 
 
+def ended_before_working(envelope: dict[str, Any]) -> bool:
+    """A session a usage limit or a startup error cut short, which is never
+    journaled or graded. A run that hit its turn or budget cap is a result."""
+    if not envelope.get("is_error") or str(envelope.get("subtype", "")).startswith("error_max"):
+        return False
+    return (envelope.get("num_turns") or 0) <= 2 or "limit" in str(envelope.get("result")).lower()
+
+
 def parse_claude_json(stdout: str) -> dict[str, Any]:
     candidates = [line for line in stdout.splitlines() if line.strip()]
     for candidate in reversed(candidates):
@@ -541,9 +549,16 @@ def run_arm(task: Task, replicate: int, arm: str, result_dir: Path, model: str) 
         args = claude_arm_args(model, limit["turns"], limit["budget"])
         if arm == "control":
             args.append("--safe-mode")
-        completed, wall_duration_ms = run_command(
-            args, cwd=workspace, input_text=make_agent_prompt(task, arm)
-        )
+        try:
+            completed, wall_duration_ms = run_command(
+                args, cwd=workspace, input_text=make_agent_prompt(task, arm)
+            )
+        except subprocess.TimeoutExpired as error:
+            # Record a cut-off arm as timed out instead of raising: one slow task
+            # must not abort the run and every --resume after it.
+            stdout = error.stdout.decode() if isinstance(error.stdout, bytes) else (error.stdout or "")
+            completed = subprocess.CompletedProcess(args, "timed out", stdout, "")
+            wall_duration_ms = error.timeout * 1000
         result_dir.mkdir(parents=True, exist_ok=True)
         events_path = result_dir / "events.jsonl"
         events_path.write_text(completed.stdout, encoding="utf-8")
@@ -553,6 +568,9 @@ def run_arm(task: Task, replicate: int, arm: str, result_dir: Path, model: str) 
         except ValueError as error:
             parse_error = str(error)
             envelope = {}
+        if ended_before_working(envelope):
+            # Raise so the arm is not journaled or judged and --resume reruns it.
+            raise RuntimeError(f"{key}: session ended before working: {str(envelope.get('result'))[:200]}")
 
         gate: dict[str, Any] | None = None
         screenshots: dict[str, str] = {}
@@ -576,6 +594,7 @@ def run_arm(task: Task, replicate: int, arm: str, result_dir: Path, model: str) 
             "arm": arm,
             "exit_code": completed.returncode,
             "is_error": bool(envelope.get("is_error", completed.returncode != 0)),
+            "subtype": envelope.get("subtype"),
             "parse_error": parse_error,
             "slash_command": slash_command(task, arm),
             **summarize_trace(parse_events(completed.stdout)),

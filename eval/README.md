@@ -25,7 +25,7 @@ python eval/run.py --battery writing --task writing-01-rewrite-ai-draft --replic
 python eval/run.py --battery writing
 python eval/run.py --battery coding
 
-# Run both arms on another model (default: claude-opus-5)
+# Run both arms on another model (default: claude-opus-5-5)
 python eval/run.py --battery coding --model claude-sonnet-5
 ```
 
@@ -86,12 +86,12 @@ Seed recall does not separate workflow versions. The prompt gives the agent the 
 `eval/scbench/` runs problems from [SlopCodeBench](https://arxiv.org/abs/2603.24755) through the configured arm and bare Claude Code. A problem is a series of checkpoints, each adding requirements to the same program, with hidden pytest suites per checkpoint. Clone the problems first: `git clone https://github.com/gabeorlanski/scb-problems .notes/bench/scb-problems`.
 
 ```sh
-python3 eval/scbench/chain.py r1 .notes/bench/scb-problems file_merger dag_execution --workers 1
+python3 eval/scbench/chain.py r1 .notes/bench/scb-problems file_merger dag_execution
 python3 eval/scbench/grade.py .notes/bench/scb-problems/file_merger <snapshot-dir> 2
 ```
 
 `chain.py` gives each arm one workspace per problem under `~/.cache/harness-scbench/<run>/` and a fresh `claude -p` session per checkpoint, 100 turns and $10, with the benchmark's own prompt. The configured arm gets the deployed config and a `/coding` prefix; the control runs with `--safe-mode`. After each checkpoint it snapshots the workspace and `grade.py` runs the hidden tests for that checkpoint and every earlier one. Records append to `eval/results/scbench-<run>.jsonl` with pass counts, cost, turns, code size, and the skill files read. Rerunning the same command resumes.
 
-In the first run a session cost $0.80 to $7, median $2.50, and a problem has three to five checkpoints per arm. Keep `--workers 1` on a subscription: parallel chains hit the usage limit, and an arm stops at any session the limit cut short so that nothing void is graded.
+In the first run a session cost $0.80 to $7, median $2.50, and a problem has three to five checkpoints per arm. It runs one chain at a time by default; raising `--workers` on a subscription hits the usage limit. An arm stops at any session the limit cut short so that nothing void is graded.
 
 The reference solutions pass their own tests for `file_backup`, `etl_pipeline`, `code_search`, `file_merger`, `log_query`, `layered_config_synthesizer`, `dag_execution`, `rejector`, `sith`, `sheeteval`, and `database_migration`. They do not for `eve_market_tools`, `metric_transform_lang`, and `dynamic_buffer`, so a score on those three means nothing.

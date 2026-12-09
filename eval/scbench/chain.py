@@ -24,8 +24,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from grade import IGNORE, grade, problem_config  # noqa: E402
-from run import (claude_arm_args, deploy_configuration, parse_claude_json, parse_events,  # noqa: E402
-                 run_command, summarize_trace)
+from run import (ARM_MODEL, claude_arm_args, deploy_configuration, ended_before_working,  # noqa: E402
+                 parse_claude_json, parse_events, run_command, summarize_trace)
 
 TURNS, BUDGET, TIMEOUT = 100, 10.00, 3600
 FIRST = ("Implement a program that 100% solves the specification. That is all you need to do.\n"
@@ -88,8 +88,7 @@ def run_chain(problem, arm, root, journal, done, model):
         except Exception:
             envelope = {}
         turns, cost = envelope.get("num_turns") or 0, envelope.get("total_cost_usd") or 0
-        if (envelope.get("is_error") and (turns <= 2 or "limit" in str(envelope.get("result")).lower())
-                or not envelope and not any(work.glob("*.py"))):
+        if ended_before_working(envelope) or not envelope and not any(work.glob("*.py")):
             print(f"STOP {problem.name} {arm} checkpoint {number}: session failed before working: "
                   f"{str(envelope.get('result'))[:200]}", flush=True)
             return
@@ -100,6 +99,7 @@ def run_chain(problem, arm, root, journal, done, model):
         trace = summarize_trace(parse_events(stdout))
         record = {"problem": problem.name, "arm": arm, "checkpoint": number, "turns": turns, "cost_usd": cost,
                   "subtype": envelope.get("subtype"), "wall_s": round(wall_ms / 1000),
+                  "usage": envelope.get("usage"), "model_usage": envelope.get("modelUsage"),
                   "skill_files_read": trace.get("skill_files_read"), "subagents": trace.get("subagents"),
                   "grade": grade(problem, snapshot, number),
                   "code": code_metrics(snapshot, config["static_assets"])}
@@ -115,8 +115,8 @@ def main():
     parser.add_argument("run_id")
     parser.add_argument("problems_dir", type=Path)
     parser.add_argument("problems", nargs="+")
-    parser.add_argument("--model", default="claude-opus-5")
-    parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--model", default=ARM_MODEL)
+    parser.add_argument("--workers", type=int, default=1)  # parallel chains exhaust the usage limit
     args = parser.parse_args()
     root = Path.home() / ".cache" / "harness-scbench" / args.run_id
     journal = HERE.parent / "results" / f"scbench-{args.run_id}.jsonl"

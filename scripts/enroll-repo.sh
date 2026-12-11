@@ -46,6 +46,7 @@ if [ "$gate_minutes" != 0 ]; then
     echo "--gate-minutes needs --runner: a hosted runner stops a job at 360 minutes, so only a hub repo can hold a wider gate" >&2; exit 2
   fi
 fi
+scripts_dir=$(cd "$(dirname "$0")" && pwd)   # before the cd: $0 may be a relative path
 cd "$repo_path"
 
 slug=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
@@ -111,7 +112,7 @@ fi
 # 3. Default branch: changes go through a pull request, except from admins
 # (the owner), so the factory's agents cannot push to it. Skipped, with a note,
 # where the plan offers no rulesets (a private repo on a free plan).
-bash "$(dirname "$0")/factory/protect-main.sh" "$slug"
+bash "$scripts_dir/factory/protect-main.sh" "$slug"
 
 # 4. Caller workflow. The workflow_run trigger must name workflows explicitly, so
 #    collect every workflow name in this repo except the caller itself. Re-run this

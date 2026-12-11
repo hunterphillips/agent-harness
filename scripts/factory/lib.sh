@@ -83,6 +83,21 @@ set_status() {
   log "issue #$n status -> $want"
 }
 
+# label_added_by <n> <label> <since>: the login of whoever last added <label>
+# to <n> at or after <since> (ISO 8601, UTC), else empty. Re-adding a label the
+# issue already has records no event. The events list can lag the edit by a
+# few seconds, so an empty answer is asked again twice.
+label_added_by() {
+  local by="" try
+  for try in 1 2 3; do
+    by=$(gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" \
+      --jq ".[] | select(.event == \"labeled\" and .label.name == \"$2\" and .created_at >= \"$3\") | .actor.login" | tail -1)
+    [ -z "$by" ] || break
+    [ "$try" = 3 ] || sleep 5
+  done
+  echo "$by"
+}
+
 comment() { gh issue comment "$1" --repo "$REPO" --body "$2" > /dev/null; }
 mention_owner() { comment "$1" "@${OWNER} $2"; }
 

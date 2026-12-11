@@ -142,7 +142,28 @@ jobs:
           ref: main # callers pin factory.yml@main; keep the scripts on the same ref
           path: .harness
           persist-credentials: false
-      - uses: anthropics/claude-code-action@1d6de8cb0c237e7c15e9e1bdf973826ebae490cc # v1 as of 2026-10-12
+      - name: Check the issue still waits on triage
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTION: ${{ github.event.action }}
+        run: |
+          source .harness/scripts/factory/lib.sh
+          output since "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # A re-triage starts when someone removes needs-info. In the same edit
+          # they may have set another status, or they may have closed the issue;
+          # either way the issue is no longer triage's.
+          if [ "$ACTION" = unlabeled ]; then
+            state=$(issue_state "$N"); status=$(status_of "$N")
+            if [ "$state" != OPEN ] || { [ "$status" != none ] && [ "$status" != needs-triage ]; }; then
+              log "issue #$N is $state with status $status; not re-triaging"
+              output go false
+              exit 0
+            fi
+          fi
+          output go true
+      - if: steps.check.outputs.go == 'true'
+        uses: anthropics/claude-code-action@1d6de8cb0c237e7c15e9e1bdf973826ebae490cc # v1 as of 2026-10-12
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           plugin_marketplaces: |
@@ -168,13 +189,22 @@ jobs:
             --allowedTools Bash,Read,Glob,Grep,Skill,Agent
             --disallowedTools 'Bash(git push:*)' 'Bash(gh pr create:*)' 'Bash(gh pr merge:*)' 'Bash(gh issue create:*)'
       - name: Start the implement run when triage passed
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.check.outputs.go == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
+          SINCE: ${{ steps.check.outputs.since }}
         run: |
           source .harness/scripts/factory/lib.sh
           status=$(status_of "$N")
           [ "$status" = ready-for-agent ] || { echo "triage result: $status; nothing to start"; exit 0; }
+          # Start the run only if this triage set the label. A person who adds
+          # ready-for-agent by hand starts the implement run through the caller;
+          # dispatching here as well would start a second one.
+          by=$(label_added_by "$N" ready-for-agent "$SINCE")
+          case "$by" in
+            claude|app/claude|"claude[bot]") ;;
+            *) echo "ready-for-agent was added by '${by:-nobody}' since $SINCE, not by this triage; nothing to start"; exit 0 ;;
+          esac
           .harness/scripts/factory/dispatch.sh "$N" || {
             set_status "$N" ready-for-human
             mention_owner "$N" "Triage passed, but the implement run did not start. Run: $RUN_URL"

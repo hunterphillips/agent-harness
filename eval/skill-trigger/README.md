@@ -11,7 +11,7 @@ free `tool_used` type only (no judge model), so a run costs ~$4 and ~2 min.
 
 ## Run
 
-The harness repo is not a plugin, so build a throwaway wrapper that points at
+The suite is not at the plugin root, so build a throwaway wrapper that points at
 `skills/` and this suite:
 
 ```sh
@@ -25,12 +25,8 @@ cp -R eval/skill-trigger/evals $W/evals
 
 Pin `--model` so runs are comparable over time; the tool otherwise uses your
 settings default. Note the eval also loads ~13 Claude Code built-in skills
-(dataviz, code-review, update-config, …) in every run, so the "13-skill"
-listing is really ~26.
-
-```sh
-# (that's the whole recipe)
-```
+(dataviz, code-review, update-config, …) in every run, so the "14-skill"
+listing is really ~27.
 
 Results print as a table and land under `$W/evals/results/<timestamp>/`
 (`report.html`, `aggregate-result.json`). Copy anything worth keeping into
@@ -38,7 +34,7 @@ Results print as a table and land under `$W/evals/results/<timestamp>/`
 
 ## Distractor mode
 
-The wrapper loads only the 13 harness skills, so the listing has far less
+The wrapper loads only the 14 harness skills, so the listing has far less
 competition than a real session (~50 skills). To measure under realistic
 competition, copy other skill directories into `$W/skills/` before running —
 e.g. the bundled `anthropic-skills`, `codex`, `productivity`, and

@@ -19,14 +19,14 @@ Requires Python 3.12, `git`, an authenticated `claude` CLI, and an authenticated
 python eval/run.py --battery writing --dry-run
 
 # Smoke-test one task with one replicate
-python eval/run.py --battery writing --task writing-01-rewrite-ai-draft --replicates 1
+python eval/run.py --battery writing --task writing-01-app-readme --replicates 1
 
 # Run a full battery (default: three replicates)
 python eval/run.py --battery writing
 python eval/run.py --battery coding
 
 # Run both arms on another model (default: claude-opus-5-5)
-python eval/run.py --battery coding --model claude-sonnet-5
+python eval/run.py --battery coding --model claude-sonnet-5-5
 ```
 
 Interrupted runs leave a fsynced journal. Continue one with `python eval/run.py --battery writing --resume YYYYMMDD-HHMMSS` using the original task selection, replicate count, and `--model`. Resume refuses a run whose fingerprint (below) differs from the current one, and names the part that changed: config tree, a task's prompt, fixture, or checks, model, CLI version, tool flags, or ceilings. It also refuses a run started before fingerprints existed, because its arms ran under other tools and prompts. A `--rejudge` run copies the model and fingerprint from its source run and resumes without the fingerprint check, because its arms are fixed and only judging resumes.
@@ -39,7 +39,7 @@ A replicate's verdict needs both judge orders to agree. When both agree there is
 
 Coding gates compare the workspace with the fixture commit, which the runner records as `refs/eval/baseline`, so unstaged, staged, committed, and amended work are judged alike. The judge's patch is taken against the same commit after `git add --intent-to-add`, so new files appear in it whether or not the arm committed them. Coding gates reject any changed file outside the task's expected set, so a `/coding` workflow that writes a planning file fails the configured arm's gate.
 
-Each replicate can make two Claude calls and two Codex judge calls. Coding cases with one passing deterministic gate skip both judge calls. Every arm is capped at 12 turns and $2 per writing run and 40 turns and $6 per coding or UI run (writing tasks that ship a repository get the coding ceilings); these are ceilings, not estimates. A default writing battery plans 60 Claude calls and 60 judge calls, so use a one-replicate, one-task smoke test before a full run. Efficiency metrics are reported separately and never affect quality verdicts.
+Each replicate can make two Claude calls and two Codex judge calls. Coding cases with one passing deterministic gate skip both judge calls. Every arm is capped at 12 turns and $2 per writing run and 40 turns and $6 per coding or UI run (writing tasks that ship a repository get the coding ceilings); these are ceilings, not estimates. A default writing battery plans 36 Claude calls and 36 judge calls, so use a one-replicate, one-task smoke test before a full run. Efficiency metrics are reported separately and never affect quality verdicts.
 
 ## UI
 

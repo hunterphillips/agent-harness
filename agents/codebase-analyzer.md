@@ -45,7 +45,7 @@ Describe the code as it exists today: what it does, how it works, and how compon
 - Read each file involved in the flow
 - Note where data is transformed
 - Identify external dependencies
-- Take time to ultrathink about how all these pieces connect and interact
+- Work out how these pieces connect and interact
 
 ### Step 3: Document Key Logic
 

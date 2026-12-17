@@ -67,12 +67,12 @@ Examples: `2025-01-08-ENG-1478-parent-child-tracking.md`, `2025-01-08-improve-er
 - [ ] Type checking passes: `npm run typecheck`
 - [ ] Linting passes: `make lint`
 - [ ] Integration tests pass: `make test-integration`
+- [ ] Stated cost holds: one read per request at 50 items, counted not timed: `make test-component`
 
 #### Manual Verification:
 
 - [ ] B3: loading state visible on a slow connection
 - [ ] Feature works as expected when tested via UI
-- [ ] Performance is acceptable under load
 - [ ] Edge case handling verified manually
 - [ ] No regressions in related features
 
@@ -109,11 +109,11 @@ Cite the behavior invariants (`B<n>`) from the design doc or PRD on the criteria
 
 ## Performance Considerations
 
-[Any performance implications or optimizations needed]
+[None when nothing here runs repeatedly or grows with data. Otherwise, numbers at production size: for scheduled or per-event work, runs per day and what one run consumes; for a request or loop that reads stored data, reads or calls per request. Each number the plan commits to is also an automated success criterion: a test that counts it on a fixture large enough to tell linear growth from quadratic, not a measurement period.]
 
-## Migration Notes
+## Migration and Stored References
 
-[If applicable, how to handle existing data/systems]
+[If applicable: how existing data and systems move to the new shape. When the plan stores a reference to another record (an id, a name, a path): what happens to this record when that one is deleted, renamed, or recreated under a new id, and what this record leaves behind when it is deleted. An answer that needs code is a change in a phase, with a criterion.]
 
 ## Docs
 

@@ -26,7 +26,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. Dispatch code reviewer subagent:**
 
-Use the **Agent** tool with `subagent_type: general-purpose`, filling the template at `./code-reviewer.md`.
+Use the **Agent** tool with `subagent_type: general-purpose`, filling the template at `./code-reviewer.md`. A review sent to another model or harness gets the same filled prompt block pasted into its brief, not a checklist written for the occasion; a reviewer without the rubric checks only what the brief's author thought of.
 
 **Placeholders:**
 - `{DESCRIPTION}` - Brief summary of what you built

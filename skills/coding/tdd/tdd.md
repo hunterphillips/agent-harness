@@ -39,7 +39,7 @@ Tests scale to the change. The full set proves a branch, not an edit.
 - A fix round reruns only what it touched, plus anything the review or the failure named.
 - The full set runs once per branch, before the merge, by whoever merges; never by an implementer or a fix round. A full run that already passed is not rerun to re-verify a focused fix.
 - After a full run fails, scope the rerun by what the fix changed, not by what failed. A fix confined to test files reruns the tests that read those files, because no product code changed and another full run cannot find a side effect. A fix that touches product code, or a failure not yet explained, gets the full set again. Say in the report which you did.
-- A project that ships a test selector (named in its CLAUDE.md, such as a `test:changed` script) is run through it instead of choosing files by hand.
+- A project that ships a test selector (named in its CLAUDE.md, such as a `test:changed` script) is run through it instead of choosing files by hand. Either way, choosing by import misses a test that repeats a literal: after changing shown text, a constant, or a field name, search the tests for the old value and run the files that match.
 - Unsure of a change's reach? Widen to the suite for that layer, not to everything.
 - Main moved under you before the merge? Rebase, rerun the touched tests, and merge. A rebase does not restart the full set.
 - CI's full run on push is part of the net; count it when deciding whether a local full run adds anything.

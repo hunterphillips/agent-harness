@@ -56,7 +56,12 @@ Agent tool:
 
     **Architecture:**
     - Sound design decisions?
-    - Reasonable scalability and performance?
+    - For a loop the diff adds or changes whose body reads storage or calls out
+      (a query, a file read, a network call), follow the helpers it calls and
+      count those operations for one run. Report it when the count multiplies
+      with a collection nothing keeps small (the N+1 query shape, or worse) or
+      exceeds what the plan states, and give the count. In-memory loops and
+      loops over a fixed handful are not findings.
     - Security concerns?
     - Integrates cleanly with surrounding code?
 

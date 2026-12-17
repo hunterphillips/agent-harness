@@ -19,7 +19,7 @@ In this repo, software-delivery workflows are not listed skills: they are sub-fi
 - The description says **when to invoke**, trigger-first and directive ("ALWAYS invoke when … do not X without it"), because skills under-trigger and passive phrasing measurably fails to fire. It does not describe the method: a description that summarizes the workflow gets followed in place of the body (a "code review between tasks" summary once produced one review where the body specified two). Descriptions must be disjoint across listed skills; overlap makes routing a coin flip.
 - One `SKILL.md`, lean: each rule once, one excellent example, bulk templates and shared rules in sub-files the body links one hop away (deeper chains get partially read). Inside `coding/`, every sub-file is linked from `coding/SKILL.md` and cross-references use relative paths; a dispatched subagent cannot resolve those paths, so a controller reads and inlines what the subagent needs.
 - Scripts a skill ships are referenced from the base directory shown when the skill loads, not from `.claude/skills/...`; the skills are symlinked and the path differs by machine and runtime.
-- A new skill needs a symlink in `~/.claude/skills/`; a removed or renamed one needs its dead symlink deleted. Update the counts and lists in `CLAUDE.md` in the same session.
+- After adding, renaming or removing a skill, run `scripts/link-skills.sh`, which links every skill into `~/.claude/skills/` and `~/.agents/skills/` and removes dead links. Update the counts and lists in `CLAUDE.md` in the same session.
 - `scripts/check-skills.sh` checks frontmatter and link integrity; CI runs it on every push.
 
 ## Writing for current models
@@ -59,5 +59,5 @@ A skill whose effect you cannot describe as a task outcome is probably a CLAUDE.
 - Name and frontmatter per the conventions; description trigger-first, disjoint, method-free.
 - Body states goal, constraints, verification; reasons on rules; no emphasis markers; one example.
 - Sub-files linked one hop from the body; `check-skills.sh` passes.
-- Symlink added or removed; `CLAUDE.md` counts updated.
+- `scripts/link-skills.sh` run; `CLAUDE.md` counts updated.
 - Tested: a trigger run for the description, an `eval/` pair for the behaviour; the observed gap and the result noted in the commit message.

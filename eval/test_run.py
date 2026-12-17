@@ -48,6 +48,14 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(run.ended_before_working({"is_error": False, "num_turns": 1}))
 
 
+class ResumeTests(unittest.TestCase):
+    def test_a_run_started_under_another_judge_is_named(self):
+        same = {"judge_model": run.JUDGE_MODEL, "judge_reasoning_effort": run.JUDGE_REASONING_EFFORT}
+        self.assertEqual(run.judge_differences(same), [])
+        self.assertEqual(run.judge_differences(dict(same, judge_model="gpt-5.6-sol")), ["judge model"])
+        self.assertEqual(run.judge_differences({}), ["judge model", "judge reasoning effort"])
+
+
 class VerdictTests(unittest.TestCase):
     def test_tie_and_no_verdict_stay_distinct(self):
         task = run.discover_tasks("coding")[0]

@@ -1227,6 +1227,20 @@ def fingerprint_differences(stored: dict[str, Any], current: dict[str, Any]) -> 
     return differences
 
 
+def judge_differences(metadata: dict[str, Any]) -> list[str]:
+    """What changed about the judge since a run started. Verdicts from two judge
+    models, or one model at two efforts, are not comparable, and a rejudge run's
+    judging resumes too, so this is checked apart from the arms' fingerprint."""
+    return [
+        label
+        for field, label, current in (
+            ("judge_model", "judge model", JUDGE_MODEL),
+            ("judge_reasoning_effort", "judge reasoning effort", JUDGE_REASONING_EFFORT),
+        )
+        if metadata.get(field) != current
+    ]
+
+
 def metadata_for(run_id: str, battery: str, tasks: list[Task], replicates: int, model: str) -> dict[str, Any]:
     return {
         "run_id": run_id,
@@ -1288,6 +1302,9 @@ def main(argv: list[str] | None = None) -> int:
         for field in ("battery", "replicates", "task_ids"):
             if metadata.get(field) != expected[field]:
                 parser.error(f"resume mismatch for {field}")
+        changed = judge_differences(metadata)
+        if changed:
+            parser.error(f"resume refused: the {' and '.join(changed)} changed since this run started, so its verdicts would mix judges")
         # Arms from another config, task, model, CLI, or ceiling are not comparable.
         # A rejudge run's arms are fixed; only its judging resumes.
         if "rejudged_from" not in metadata:

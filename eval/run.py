@@ -59,7 +59,7 @@ WITHHELD_TOOLS = (
 )
 TOOL_FLAGS = ("--tools", "default", "--disallowedTools", ",".join(WITHHELD_TOOLS))
 ARM_MODEL = "claude-opus-5-5"
-JUDGE_MODEL = "gpt-5.6-sol"
+JUDGE_MODEL = "gpt-6.2-sol"
 JUDGE_REASONING_EFFORT = "high"
 # Both arms share one ceiling per battery.
 CLAUDE_LIMITS = {

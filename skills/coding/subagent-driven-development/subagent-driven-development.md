@@ -102,6 +102,8 @@ Use the least powerful model that can handle each role to conserve cost and incr
 
 Concretely, in this harness: cheap = `sonnet`, standard and most capable = `opus`. Always pass `model` explicitly; an omitted `model` inherits the session model, and session models (Fable, Astra) plan and review but never implement.
 
+A task can go to the other provider's CLI instead of a subagent; [delegation.md](../../dispatching-parallel-agents/delegation.md) says when, on which model, and how to run it. It gets the same filled implementer prompt. Where its sandbox cannot write `.git`, drop the commit step from the prompt and commit the task's diff yourself before the reviews, which read the task's branch.
+
 **Task complexity signals:**
 - Touches 1-2 files with a complete spec → cheap model
 - Touches multiple files with integration concerns → standard model

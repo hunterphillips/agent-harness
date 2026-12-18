@@ -5,7 +5,9 @@
 # Design: thoughts/shared/plans/2026-10-08-thoughts-in-git-design.md.
 #
 #   sync            commit any changes, pull --rebase, push (under a lock)
-#   start           SessionStart hook: sync, wait up to 5 s, print one line if a sync failed
+#   start           SessionStart hook: sync, wait up to 5 s, print one line if a sync failed:
+#                   a rebase conflict, a push the remote rejected, or a file left
+#                   uncommitted for being over THOUGHTS_MAX_FILE_BYTES (default 50 MB)
 #   stop            Stop hook: adopt the session's project, sync in the background if needed
 #   adopt <dir>     move <dir>/thoughts into the repo and leave a symlink
 #   link <dir>      create the symlink when the project's folder already exists
@@ -24,6 +26,7 @@ SYNC_LOG="${SYNC_LOG:-$HOME/.claude/logs/thoughts-sync.log}"
 SYNC_ERR="$T/.git/thoughts-sync-error"
 ADOPT_ERR="$T/.git/thoughts-adopt-error"
 LOCK="$T/.git/thoughts-sync.lock"
+MAX_BYTES="${THOUGHTS_MAX_FILE_BYTES:-52428800}"  # 50 MB; GitHub refuses files over 100 MB
 
 log() {
   mkdir -p "$(dirname "$SYNC_LOG")"
@@ -136,11 +139,18 @@ cmd_sync() {
   ready || return 0
   lock || return 0
   cd "$T"
-  local folders out files
+  local folders out files f big=()
   if [ -n "$(git status --porcelain)" ]; then
+    while IFS= read -r -d '' f; do
+      if [ -f "$f" ] && [ ! -L "$f" ] && [ "$(wc -c < "$f")" -gt "$MAX_BYTES" ]; then big+=("$f"); fi
+    done < <(git ls-files -z -o -m --exclude-standard)
     git add -A
+    if [ "${#big[@]}" -gt 0 ]; then
+      git reset -q -- "${big[@]}"
+      log "sync: left uncommitted, over $MAX_BYTES bytes: ${big[*]}"
+    fi
     folders="$(git diff --cached --name-only | cut -d/ -f1 | sort -u | tr '\n' ' ')"
-    git commit -qm "sync: $(hostname -s) ${folders% }"
+    [ -z "$folders" ] || git commit -qm "sync: $(hostname -s) ${folders% }"
   fi
   [ -n "$(git remote)" ] || return 0
   if git rev-parse -q --verify '@{u}' >/dev/null 2>&1; then
@@ -157,9 +167,18 @@ cmd_sync() {
     fi
   fi
   if needs_push; then
-    out="$(git push -q -u origin HEAD 2>&1)" || { log "sync: push failed: $out"; return 0; }
+    if ! out="$(git push -q -u origin HEAD 2>&1)"; then
+      # Offline is normal and stays quiet; a remote that refuses the push is not.
+      if grep -qE '\[(remote )?rejected\]' <<< "$out"; then echo "push rejected by the remote" > "$SYNC_ERR"; fi
+      log "sync: push failed: $out"
+      return 0
+    fi
   fi
-  rm -f "$SYNC_ERR"
+  if [ "${#big[@]}" -gt 0 ]; then
+    echo "left uncommitted, over $MAX_BYTES bytes: ${big[*]}" > "$SYNC_ERR"
+  else
+    rm -f "$SYNC_ERR"
+  fi
 }
 
 detach_sync() {

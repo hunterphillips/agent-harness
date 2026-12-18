@@ -114,4 +114,22 @@ mv "$R.off" "$R"
 stop_at "$W"; stop_at "$T"
 check "10 thoughts repo stays put (B10)" '[ -d "$T/.git" ] && [ ! -L "$T" ] && [ ! -e "$T/ws" ] && [ ! -e "$T/thoughts" ]'
 
+# 11. a file over the size limit stays uncommitted; the rest syncs
+put "$T/proj1/shared/big.bin" "more than twenty bytes of data"; put "$T/proj1/shared/small.md" s
+THOUGHTS_MAX_FILE_BYTES=20 "$S" sync
+check "11 large file left out, still on disk" '! on_remote proj1/shared/big.bin && [ -f "$T/proj1/shared/big.bin" ]'
+check "11 the rest pushed" 'on_remote proj1/shared/small.md'
+out="$(THOUGHTS_MAX_FILE_BYTES=20 "$S" start < /dev/null)"
+check "11 start names the large file" 'printf "%s" "$out" | grep -q "proj1/shared/big.bin"'
+rm "$T/proj1/shared/big.bin"; "$S" sync
+
+# 12. a push the remote rejects is reported; offline stays quiet (case 7)
+printf '#!/bin/sh\necho "declined by test" >&2\nexit 1\n' > "$R/hooks/pre-receive"; chmod +x "$R/hooks/pre-receive"
+put "$T/proj1/shared/rej.md" r
+"$S" sync
+out="$("$S" start < /dev/null)"
+check "12 start reports the rejected push" 'printf "%s" "$out" | grep -q "push rejected"'
+rm "$R/hooks/pre-receive"; "$S" sync
+check "12 marker cleared once a push lands" '[ ! -f "$T/.git/thoughts-sync-error" ] && on_remote proj1/shared/rej.md'
+
 exit "$fail"

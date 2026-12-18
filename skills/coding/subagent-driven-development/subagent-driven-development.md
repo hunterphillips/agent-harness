@@ -98,7 +98,7 @@ Use the least powerful model that can handle each role to conserve cost and incr
 
 **Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
 
-**Architecture, design, and review tasks**: use the most capable available model.
+**Architecture and design tasks**: use the most capable available model. Reviewing a task's code is standard-tier work.
 
 Concretely, in this harness: cheap = `sonnet`, standard and most capable = `opus`. Always pass `model` explicitly; an omitted `model` inherits the session model, and session models (Fable, Astra) plan and review but never implement.
 

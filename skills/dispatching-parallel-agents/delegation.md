@@ -30,8 +30,8 @@ The session the person is talking to keeps the conversation, the decisions, and 
 
 | Tier | Work | Claude | Codex |
 | --- | --- | --- | --- |
-| Frontier | Long-horizon work and judgment: plans, architecture, a high-consequence review, weighing options | `fable` | Astra |
-| Standard | Implementation, ordinary review, digesting research, diagnosis | `opus` | Sol |
+| Frontier | Long-horizon work and judgment: plans, architecture, review of a plan or scope before a build, weighing options, a diff review only where a miss is costly (sign-in, payments, sandboxing) | `fable` | Astra |
+| Standard | Implementation, diff and PR review, digesting research, diagnosis | `opus` | Sol |
 | Light | Mechanical work with a complete spec: a scoped fix, a bulk transform, a sweeping search | `sonnet` | Luna |
 
 Name the model on every hand-off. A subagent with no model inherits the session's, and the session is usually frontier, which is the costly way to run a search. A second frontier run is rare and gets a line saying why: gathering facts, checking a claim against a codebase, and mechanical edits are standard or light work even when the question they serve is hard.

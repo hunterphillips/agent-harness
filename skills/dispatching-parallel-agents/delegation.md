@@ -87,7 +87,7 @@ For either direction:
 
 - Pass the model and the effort on every run. The CLI's configured default is whatever was last set, not the tier the task needs.
 - Feed the brief on stdin, or close stdin with `< /dev/null` when the prompt is an argument. `codex exec` waits on an open stdin without saying so.
-- The brief is self-contained, as for any subagent. A review carries the same filled reviewer prompt a subagent would get.
+- The brief is self-contained, as for any subagent. A build carries the filled implementer prompt (`../coding/subagent-driven-development/implementer-prompt.md`) and a review the filled reviewer prompt (`../coding/requesting-code-review/code-reviewer.md`), as a subagent would get. A brief written for the occasion drops their rules on what earns a test, and the worker falls back on habit.
 - The brief says the reader is a delegated worker: do the task, verify it, report; hand nothing to another provider; never merge, push, or deploy. Both CLIs load this guidance, so without that line a worker can delegate back, and a worker has merged its own unreviewed branch before.
 - `HARNESS_DELEGATED=1` keeps the status block out of a worker's context.
 - Wait on the process, then read the result file and the diff. A review changes no files and a build can read for minutes before it edits, so the absence of early changes says nothing.

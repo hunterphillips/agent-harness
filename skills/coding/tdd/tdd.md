@@ -4,6 +4,8 @@
 
 **Core principle**: Tests should verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A test that breaks when you rename an internal function, with behavior unchanged, was testing implementation. Mock at system boundaries only (external APIs, time, randomness), never your own modules.
 
+A fix for a review finding gets a test only when a real person could hit the case, or a miss would cost money, data, privacy or access. Otherwise fix it and say so in the report; a test that has to inject a failure or force a race to reach the line guards nothing a user will meet.
+
 ## Anti-Pattern: Horizontal Slices
 
 Write one test at a time, not all tests first and then all implementation. Tests written in bulk test imagined behavior and the shape of things (data structures, signatures) rather than what callers see, and they pass when behavior breaks. Work in vertical slices: one test, the code that passes it, then the next test, informed by what the last cycle taught you.

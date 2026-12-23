@@ -20,10 +20,10 @@ on:
         type: string
         required: true
       model:
-        description: Model for triage (default Sonnet) or implement (callers pass Opus). The monitor and the merge-gate review always run Opus.
+        description: Model alias or ID; empty means `sonnet` for triage and `opus` for implement. The monitor, merge-gate review and heal rounds always run `opus`. Aliases follow the newest model, so a release needs no change here.
         type: string
         required: false
-        default: claude-sonnet-5-5
+        default: ''
       issue_number:
         description: Issue to triage or implement
         type: number
@@ -184,7 +184,7 @@ jobs:
             create issues. Exactly one status label and one comment at the end. If the
             result is `ready-for-agent`, the workflow starts the implement run; you do not.
           claude_args: >-
-            --model ${{ inputs.model }} --max-turns 40 --max-budget-usd 2
+            --model ${{ inputs.model || 'sonnet' }} --max-turns 40 --max-budget-usd 2
             --permission-mode dontAsk
             --allowedTools Bash,Read,Glob,Grep,Skill,Agent
             --disallowedTools 'Bash(git push:*)' 'Bash(gh pr create:*)' 'Bash(gh pr merge:*)' 'Bash(gh issue create:*)'
@@ -321,7 +321,7 @@ jobs:
             request, or change labels. When the gate passes on a new issue, the workflow
             starts the implement run; you do not.
           claude_args: >-
-            --model claude-opus-5-5 --max-turns 60 --max-budget-usd 5
+            --model opus --max-turns 60 --max-budget-usd 5
             --permission-mode dontAsk
             --allowedTools Bash,Read,Glob,Grep,Skill,Agent
             --disallowedTools 'Bash(git push:*)' 'Bash(gh pr create:*)' 'Bash(gh pr merge:*)' 'Bash(gh issue edit:*)'
@@ -394,7 +394,7 @@ jobs:
       HARNESS: .harness
       GH_TOKEN: ${{ github.token }}
       AGENT_ARGS: >-
-        --model ${{ inputs.model }} --max-turns 120 --max-budget-usd 8
+        --model ${{ inputs.model || 'opus' }} --max-turns 120 --max-budget-usd 8
         --permission-mode dontAsk
         --allowedTools Bash,Read,Glob,Grep,Skill,Agent,Edit,Write
         --disallowedTools 'Bash(gh pr merge:*)'
@@ -545,7 +545,7 @@ jobs:
             merge gate for branch `claude/issue-${{ inputs.issue_number }}`: review the
             diff, change nothing, and return the verdict as structured output.
           claude_args: >-
-            --model claude-opus-5-5 --max-turns 40 --max-budget-usd 5
+            --model opus --max-turns 40 --max-budget-usd 5
             --permission-mode dontAsk
             --allowedTools Read,Glob,Grep 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)'
             --json-schema '{"type":"object","properties":{"critical":{"type":"integer"},"important":{"type":"integer"},"summary":{"type":"string"}},"required":["critical","important","summary"]}'
@@ -595,7 +595,7 @@ jobs:
             merge gate for branch `claude/issue-${{ inputs.issue_number }}`: review the
             diff, change nothing, and return the verdict as structured output.
           claude_args: >-
-            --model claude-opus-5-5 --max-turns 40 --max-budget-usd 5
+            --model opus --max-turns 40 --max-budget-usd 5
             --permission-mode dontAsk
             --allowedTools Read,Glob,Grep 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)'
             --json-schema '{"type":"object","properties":{"critical":{"type":"integer"},"important":{"type":"integer"},"summary":{"type":"string"}},"required":["critical","important","summary"]}'
@@ -645,7 +645,7 @@ jobs:
             merge gate for branch `claude/issue-${{ inputs.issue_number }}`: review the
             diff, change nothing, and return the verdict as structured output.
           claude_args: >-
-            --model claude-opus-5-5 --max-turns 40 --max-budget-usd 5
+            --model opus --max-turns 40 --max-budget-usd 5
             --permission-mode dontAsk
             --allowedTools Read,Glob,Grep 'Bash(git diff:*)' 'Bash(git log:*)' 'Bash(git show:*)'
             --json-schema '{"type":"object","properties":{"critical":{"type":"integer"},"important":{"type":"integer"},"summary":{"type":"string"}},"required":["critical","important","summary"]}'

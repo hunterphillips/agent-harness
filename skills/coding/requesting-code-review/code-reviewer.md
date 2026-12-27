@@ -77,7 +77,8 @@ Agent tool:
     **Production readiness:**
     - Migration strategy if schema changed?
     - Backward compatibility where something depends on the old behavior?
-    - Documentation complete?
+    - Docs still true? Search the project's docs and READMEs for what the diff
+      changes or removes. A statement the diff makes false is an Important finding.
     - No obvious bugs?
 
     ## Calibration

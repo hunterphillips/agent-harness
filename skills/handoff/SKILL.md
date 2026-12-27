@@ -26,7 +26,15 @@ thoughts/shared/lanes/<lane-name>/handoff.md
 5. **Close the loop outside your own handoff.** A session writes only the lanes it worked, so these two go stale unless the session that caused the change records it:
    - **Tickets.** Each ticket in `thoughts/shared/tickets/` this session worked gets its `status` set: `done` when the work landed, `in-progress` plus one line in the body on what remains when it is partly built, `declined` plus one line naming the ticket that absorbed or superseded it. The value is exactly one of `backlog`, `in-progress`, `done`, `declined`, because `pickup` filters on those words; the explanation goes in the body, not the status.
    - **Other lanes.** If this session's work made something in another lane's handoff false (it changed a mechanism that lane relies on, or shipped an item that lane lists as pending), read that handoff and append one line per false statement to that lane's `inbox.md`. Don't edit the other handoff: its session may be live and will rewrite the file in full. `pickup` surfaces the inbox.
-6. **Run `/write-claude-md`** to refresh `CLAUDE.md` (and `README.md` if drifted) and ensure it still conforms to the principles outlined in write-claude-md.
+6. **Fix what this session made stale.** List what the session changed (behavior, commands, names, locations), then search for statements about those things that are now false and correct them:
+   - project docs: `docs/`, every README, `CONTEXT.md`, and any others the project's `CLAUDE.md` names;
+   - `CLAUDE.local.md`, the status of plans worked, and memory notes;
+   - `CLAUDE.md`, by running `/write-claude-md`.
+
+   Commit the doc fixes the way the project commits. Remove the session's own worktrees and branches that are merged and clean.
+7. **End the reply with what was checked**, so the user doesn't have to ask:
+   - `Checked:` the docs, notes, and tickets compared with this session's changes.
+   - `Updated:` what was corrected, or "nothing was stale". Add anything known to be stale and left, with the reason.
 
 ## File Format
 

@@ -32,6 +32,6 @@ Agents are **documentarians, not critics** — they describe what exists without
 Always separate into two categories:
 
 1. **Automated Verification** — runnable by execution agents: test/lint/typecheck commands (prefer `make` targets when available), files that should exist, compilation.
-2. **Manual Verification** — requires human testing: UI/UX functionality, performance under real conditions, hard-to-automate edge cases, user acceptance.
+2. **Manual Verification** — checks made by using the thing: UI/UX functionality, performance under real conditions, hard-to-automate edge cases, user acceptance. The executor runs the ones it can. An item that needs the person (their judgment, a step only they may take, something the machine lacks) says so.
 
 Format example lives in [plan-template.md](./plan-template.md).

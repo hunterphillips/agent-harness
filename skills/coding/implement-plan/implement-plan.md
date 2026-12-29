@@ -42,22 +42,25 @@ After implementing a phase:
 - Update your progress in both the plan and your todos
 - Check off completed items in the plan file itself using Edit
 - If the phase or the plan's Docs section touches `CLAUDE.md`, `README.md`, or other top-level docs, invoke the `write-claude-md` skill instead of editing them by hand; a plan that lists literal CLAUDE.md edits is describing what changed, not how to write it
-- **Pause for human verification**: After completing all automated verification for a phase, pause and inform the human that the phase is ready for manual testing. Use this format:
+- **Manual verification**: After the phase's automated verification passes, run the manual checks you can and check them off. If any need the human, pause and tell them. Use this format:
   ```
   Phase [N] Complete - Ready for Manual Verification
 
   Automated verification passed:
   - [List automated checks that passed]
 
-  Please perform the manual verification steps listed in the plan:
-  - [List manual verification items from the plan]
+  Manual checks I ran:
+  - [Each check and what it showed]
 
-  Let me know when manual testing is complete so I can proceed to Phase [N+1].
+  Checks that need you:
+  - [Each remaining item from the plan and why it needs them]
+
+  Let me know when these are done so I can proceed to Phase [N+1].
   ```
 
-If instructed to execute multiple phases consecutively, skip the pause until the last phase and list each phase's manual checks as pending. Otherwise, assume you are just doing one phase.
+If instructed to execute multiple phases consecutively, skip the pause until the last phase and list each phase's remaining manual checks as pending. Otherwise, assume you are just doing one phase.
 
-do not check off items in the manual testing steps until confirmed by the user.
+Do not check off a manual item that needs the user until they confirm it.
 
 
 ## If You Get Stuck

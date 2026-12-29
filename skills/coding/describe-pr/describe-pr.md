@@ -35,7 +35,7 @@ Write the pull request description, following the repository's template, for a r
      - If it's a command you can run (like `make check test`, `npm test`, etc.), run it
      - If it passes, mark the checkbox as checked: `- [x]`
      - If it fails, keep it unchecked and note what failed: `- [ ]` with explanation
-     - If it requires manual testing (UI interactions, external services), leave unchecked and note for user
+     - If it needs hands-on testing (UI interactions, external services), do it when you can; leave unchecked and note for the user only what needs them
    - Document any verification steps you couldn't complete
 
 7. **Write the description** section by section from the template: the problem solved, the change made, user impact where there is any, technical detail where the template asks, a changelog entry. Every checklist item is checked or explained.

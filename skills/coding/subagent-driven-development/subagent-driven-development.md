@@ -60,7 +60,7 @@ digraph process {
 
     "Read plan, extract all tasks with full text, note context, create task list (TaskCreate)" [shape=box];
     "More tasks remain?" [shape=diamond];
-    "Dispatch final code reviewer subagent for entire implementation" [shape=box];
+    "Dispatch the final review of the whole branch (../requesting-code-review/final-review.md)" [shape=box];
     "Run the full set once (controller)" [shape=box];
     "Finish branch (/commit; describe-pr workflow if remote)" [shape=box style=filled fillcolor=lightgreen];
 
@@ -84,8 +84,8 @@ digraph process {
     "Suite green?" -> "Mark task complete (TaskUpdate)" [label="yes"];
     "Mark task complete (TaskUpdate)" -> "More tasks remain?";
     "More tasks remain?" -> "Dispatch implementer subagent (./implementer-prompt.md)" [label="yes"];
-    "More tasks remain?" -> "Dispatch final code reviewer subagent for entire implementation" [label="no"];
-    "Dispatch final code reviewer subagent for entire implementation" -> "Run the full set once (controller)";
+    "More tasks remain?" -> "Dispatch the final review of the whole branch (../requesting-code-review/final-review.md)" [label="no"];
+    "Dispatch the final review of the whole branch (../requesting-code-review/final-review.md)" -> "Run the full set once (controller)";
     "Run the full set once (controller)" -> "Finish branch (/commit; describe-pr workflow if remote)";
 }
 ```
@@ -148,6 +148,8 @@ Implementer subagents report one of four statuses. Handle each appropriately:
 
 ## Fixing Review Issues
 
+Every finding ends with an outcome: fixed, declined with the reason, or listed for the person in the final report with what it costs them. Judge severity by what the person using the product would see or lose, not by the heading the reviewer filed it under (`../requesting-code-review/requesting-code-review.md`, step 3).
+
 When a reviewer (spec or quality) returns issues, **dispatch a fresh fix subagent** — do not assume you can resume the implementer. There is no reliable way to continue a previous agent's session, so re-feed the fix subagent what it needs: the original task text, what was built, the reviewer's specific findings, and the file paths / commit range. Then re-run the *same* reviewer on the result and repeat until it approves. (In this harness, re-review by continuing the same reviewer with `SendMessage` instead of dispatching a fresh one; it already holds the task and the first findings. Fall back to a fresh reviewer if the agent is gone.) A fix subagent reruns only the test files it touched plus what the reviewer named; the controller's run after the merge covers the rest. Its brief carries the rule for tests on review fixes from `../tdd/tdd.md`: a test only when a real person could hit the case, or a miss would cost money, data, privacy or access.
 
 **Scale the review to the task.** The two stages exist because a reviewer who checks the spec and one who checks the code find different things, and that holds for any task with judgment in it. Two cases are cheaper without losing that:
@@ -169,6 +171,7 @@ The two stages pull in opposite directions by design: the **spec** stage rewards
 - Give the implementer the task's full text and the scene-setting context in the prompt. It starts with a fresh context window and cannot resolve the plan file or skill paths.
 - Spec review before quality review, and a task is complete only when both have approved the current code. A quality reviewer's "approve" on code that then changes for a spec gap is void.
 - The implementer's self-review is a filter, not a review; both stages still run (or the combined pass for a mechanical task).
+- The final review is a different question from the per-task ones, so it has its own template: it gets what the person asked for in place of the plan, and you send it without adding priorities of your own.
 - For fan-outs that are not plan tasks, use the `dispatching-parallel-agents` skill instead of this workflow's waves.
 
 ## Integration
@@ -176,7 +179,7 @@ The two stages pull in opposite directions by design: the **spec** stage rewards
 **Required workflow:**
 - **Worktree isolation** - Every implementer in a concurrent wave gets `isolation: "worktree"`; a lone implementer may work in the plan branch directly
 - **[create-plan workflow](../create-plan/create-plan.md)** - Creates the plan this workflow executes
-- **[requesting-code-review workflow](../requesting-code-review/requesting-code-review.md)** - Reviewer subagent template used by the code-quality stage ([code-reviewer.md](../requesting-code-review/code-reviewer.md))
+- **[requesting-code-review workflow](../requesting-code-review/requesting-code-review.md)** - Reviewer subagent template used by the code-quality stage ([code-reviewer.md](../requesting-code-review/code-reviewer.md)), and the final review's ([final-review.md](../requesting-code-review/final-review.md))
 - **`/commit`** (commit any uncommitted work) + **[describe-pr workflow](../describe-pr/describe-pr.md)** (only if the repo has a remote/PR; otherwise just summarize) - Finish the branch after all tasks
 
 **Alternative workflow:**

@@ -61,7 +61,7 @@ Match process weight to stakes: the delivery workflows exist for software that p
 - subagent-driven-development/ — [implementer-prompt.md](subagent-driven-development/implementer-prompt.md), [spec-reviewer-prompt.md](subagent-driven-development/spec-reviewer-prompt.md), [code-quality-reviewer-prompt.md](subagent-driven-development/code-quality-reviewer-prompt.md)
 - tdd/ — (none)
 - diagnose/ — [scripts/hitl-loop.template.sh](diagnose/scripts/hitl-loop.template.sh)
-- requesting-code-review/ — [code-reviewer.md](requesting-code-review/code-reviewer.md) (also used by subagent-driven-development's quality stage)
+- requesting-code-review/ — [code-reviewer.md](requesting-code-review/code-reviewer.md) (also used by subagent-driven-development's quality stage), [final-review.md](requesting-code-review/final-review.md) (the last review before a merge)
 - to-issues/ — [tracker-conventions.md](to-issues/tracker-conventions.md) (shared by to-prd)
 - triage/ — (none; reads to-issues/tracker-conventions.md for the label vocabulary)
 - implement-issue/ — (none; the controller reads ../tdd/tdd.md and ../requesting-code-review/code-reviewer.md itself)

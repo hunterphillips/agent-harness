@@ -9,7 +9,7 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 **Mandatory:**
 - After each task in subagent-driven development
 - After completing major feature
-- Before merge to main
+- Before merge to main: the final review, which has its own template (below)
 
 **Optional but valuable:**
 - When stuck (fresh perspective)
@@ -34,10 +34,12 @@ Use the **Agent** tool with `subagent_type: general-purpose`, filling the templa
 - `{BASE_SHA}` - Starting commit
 - `{HEAD_SHA}` - Ending commit
 
-**3. Act on feedback:**
-- Fix Critical issues immediately
-- Fix Important issues before proceeding
-- Note Minor issues for later
+The last review before a merge fills `./final-review.md` instead. Reviews against the plan tend to agree with each other; this one sets the plan aside and asks whether the result behaves sensibly for the person using it.
+
+**3. Give every finding an outcome:**
+- Judge severity yourself, by what the person using the product would see or lose. The reviewer's label is a starting point: a wrong result, a lost message or a repeated notice is not Minor whatever heading it came under.
+- Fix Critical issues immediately, and Important issues before proceeding.
+- Every other finding is fixed, declined with the reason, or listed for the person in your final report with what it costs them. Nothing reads a note after the merge, so "later" is not an outcome.
 - Push back if reviewer is wrong (with reasoning)
 
 ## Example
@@ -64,6 +66,7 @@ HEAD_SHA=$(git rev-parse HEAD)
   Assessment: Ready to proceed
 
 You: [Fix progress indicators]
+[Magic number: declined, 100 is the interval the plan sets; goes in the final report]
 [Continue to Task 3]
 ```
 
@@ -73,6 +76,7 @@ You: [Fix progress indicators]
 - Review after EACH task
 - Catch issues before they compound
 - Fix before moving to next task
+- Final review of the whole branch before the merge (`./final-review.md`)
 
 **[implement-plan workflow](../implement-plan/implement-plan.md):**
 - Review after each task or at natural checkpoints
@@ -94,4 +98,4 @@ You: [Fix progress indicators]
 - Show code/tests that prove it works
 - Request clarification
 
-See template at: `./code-reviewer.md`
+Templates: `./code-reviewer.md` (reviews during the work), `./final-review.md` (the last one before merge)

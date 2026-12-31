@@ -17,6 +17,10 @@ Examples: `2025-01-08-ENG-1478-parent-child-tracking.md`, `2025-01-08-improve-er
 
 [Brief description of what we're implementing and why]
 
+## Review
+
+[Who reviewed this plan independently and what changed, or why the review was skipped]
+
 ## Current State Analysis
 
 [What exists now, what's missing, key constraints discovered]

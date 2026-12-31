@@ -71,9 +71,12 @@ Write the plan to `thoughts/shared/plans/` using the filename convention and ful
 
 ## Step 5: Review
 
-1. Present the plan location and ask for review: phase scoping, success-criteria specificity, technical details, missing edge cases.
-2. Iterate until the user is satisfied — add/remove phases, adjust approach, clarify criteria.
-3. When another model or reviewer critiques the plan, weigh each point on its merits: adopt what improves it, decline what adds complexity it doesn't need, and say which you declined and why.
+1. Get the plan reviewed before anything is built from it. A plan for nontrivial work gets one independent review: a fresh reviewer, given the plan and the request behind it, reads the code the plan touches and reports what is wrong, missing, or more than the task needs. Reviewing a plan is frontier-tier work; [delegation.md](../../dispatching-parallel-agents/delegation.md) says which model and provider. A plan for a small or mechanical change skips the review.
+2. Weigh each of the reviewer's points on its merits: adopt what improves the plan, decline what adds complexity it doesn't need, and say which you declined and why. Record in the plan's Review section who reviewed it and what changed, or why the review was skipped.
+3. Present the plan location, its main calls and what the review changed, and ask for review: phase scoping, success-criteria specificity, technical details, missing edge cases.
+4. Iterate until the user is satisfied — add/remove phases, adjust approach, clarify criteria.
+
+When the request was to plan and build in one go, this workflow's check-ins become reports: make the calls, get the review, tell the person the plan's main calls and what the review changed, and start the build. Stop only for a decision the request does not settle.
 
 ## Guidelines
 

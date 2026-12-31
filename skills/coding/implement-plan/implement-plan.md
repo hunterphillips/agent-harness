@@ -6,6 +6,7 @@ You are tasked with implementing an approved technical plan from `thoughts/share
 
 When given a plan path:
 - Read the plan completely and check for any existing checkmarks (- [x])
+- If the plan is for nontrivial work and its Review section records no independent review, get one before building ([create-plan](../create-plan/create-plan.md), Step 5)
 - Read the original ticket and all files mentioned in the plan
 - **Read files fully** - never use limit/offset parameters, you need complete context
 - Work out how the pieces fit together

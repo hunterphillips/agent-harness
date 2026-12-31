@@ -167,6 +167,7 @@ The two stages pull in opposite directions by design: the **spec** stage rewards
 
 ## Rules the process does not state on its own
 
+- If the plan is for nontrivial work and its Review section records no independent review, get one before the first dispatch ([create-plan](../create-plan/create-plan.md), Step 5).
 - Start on a branch, not main or master, unless the user said otherwise: the plan may be abandoned or reordered, and a review finding may mean reverting a task.
 - Give the implementer the task's full text and the scene-setting context in the prompt. It starts with a fresh context window and cannot resolve the plan file or skill paths.
 - Spec review before quality review, and a task is complete only when both have approved the current code. A quality reviewer's "approve" on code that then changes for a spec gap is void.
